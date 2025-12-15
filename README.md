@@ -1,36 +1,99 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Neon Auth v2 Boilerplate
+
+A minimal authentication starter with Next.js and Neon database. Google OAuth out of the box.
+
+## Features
+
+- Next.js 15 App Router
+- Neon Auth with Google OAuth
+- shadcn/ui components
+- Protected routes with middleware
+- Dark mode
 
 ## Getting Started
 
-First, run the development server:
+### 1. Clone and install
+
+```bash
+git clone <your-repo-url>
+cd neon-auth-b2
+npm install
+```
+
+### 2. Set up Neon Auth
+
+1. Go to [Neon Console](https://console.neon.tech)
+2. Navigate to **Project → Branch → Auth → Configuration**
+3. Enable Auth and copy your Auth URL
+4. Enable Google as a social provider
+
+### 3. Configure environment
+
+Create a `.env.local` file:
+
+```bash
+NEON_AUTH_BASE_URL=https://ep-xxx.neonauth.us-east-1.aws.neon.tech/neondb/auth
+```
+
+### 4. Run the development server
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to see the app.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Project Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+├── app/
+│   ├── api/auth/[...path]/route.ts  # Auth API handler
+│   ├── dashboard/page.tsx            # Protected dashboard
+│   ├── login/page.tsx                # Login page
+│   ├── signup/page.tsx               # Signup page
+│   └── page.tsx                      # Landing page
+├── components/
+│   ├── ui/                           # shadcn components
+│   ├── header.tsx                    # Auth-aware header
+│   ├── code-block.tsx                # Code block with copy
+│   └── neon-logo.tsx                 # Neon logo component
+├── lib/
+│   └── auth/client.ts                # Auth client
+└── middleware.ts                     # Route protection
+```
 
-## Learn More
+## Auth Usage
 
-To learn more about Next.js, take a look at the following resources:
+### Sign in with Google
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```typescript
+import { authClient } from "@/lib/auth/client";
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+await authClient.signIn.social({
+  provider: "google",
+  callbackURL: "/dashboard",
+});
+```
 
-## Deploy on Vercel
+### Get session
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```typescript
+const session = await authClient.getSession();
+const user = session?.data?.user;
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### Sign out
+
+```typescript
+await authClient.signOut();
+```
+
+## Resources
+
+- [Neon Auth Documentation](https://neon.com/docs/auth/quick-start/nextjs)
+- [Neon Console](https://console.neon.tech)
+- [shadcn/ui](https://ui.shadcn.com)
+
+## License
+
+MIT
